@@ -413,6 +413,15 @@ body{margin:0;background:#fff}
 #tpoi-landing .tp-chk.bad span{color:#9B1C1F}
 #tpoi-landing .tp-ferr{min-height:1.5em;margin:6px 0 12px;font-size:14px;font-weight:600;color:#9B1C1F}
 #tpoi-landing .tp-fnote{margin-top:18px;padding:10px 12px;border-radius:10px;background:#F3E6D8;font-size:12px;line-height:1.5;color:#6B6460}
+#tpoi-landing .tp-send{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 18px}
+#tpoi-landing .tp-btn-p:focus,#tpoi-landing .tp-btn-p:hover{color:#fff}
+#tpoi-landing .tp-send .tp-btn{min-height:48px;padding:12px 20px;font-size:15px}
+#tpoi-landing .tp-dlg .tp-btn-g:hover{background-color:rgb(26 56 63/.06)}
+#tpoi-landing .tp-sendalt{margin:0;font-size:15px;line-height:1.7;color:#3D4446}
+#tpoi-landing .tp-sendalt a{color:var(--pet);text-decoration:underline}
+#tpoi-landing .tp-cpa{display:inline-flex;align-items:center;min-height:44px;margin:0 4px;padding:4px 14px;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgb(26 56 63/.3);font-size:14px;font-weight:700;color:var(--pet);vertical-align:middle;transition:box-shadow .3s}
+#tpoi-landing .tp-cpa:hover{box-shadow:inset 0 0 0 1.5px var(--pet)}
+#tpoi-landing .tp-copied{min-height:1.5em;margin:6px 0 14px;font-size:14px;font-weight:600;color:#2E6B3A}
 #tpoi-landing .tp-bar{position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:9990;display:none}
 #tpoi-landing .tp-bar .tp-btn{width:100%;box-shadow:0 12px 30px -10px rgb(0 0 0/.5)}
 #tpoi-landing .tp-bar.on{display:block}
@@ -485,6 +494,8 @@ body{margin:0;background:#fff}
 #tpoi-landing .tp-dz-t{font-size:24px}
 #tpoi-landing .tp-dz-d{margin-top:8px}
 #tpoi-landing .tp-fgrid{grid-template-columns:minmax(0,1fr)}
+#tpoi-landing .tp-send .tp-btn{flex:1 1 calc(50% - 5px)}
+#tpoi-landing .tp-send .tp-btn-p{flex-basis:100%}
 #tpoi-landing .tp-dlg{width:calc(100vw - 24px);max-height:calc(100svh - 24px);border-radius:20px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -741,7 +752,15 @@ body{margin:0;background:#fff}
   <div class="tp-fdone" id="tp-fdone" hidden>
    <p class="tp-eb">Richiesta pronta</p>
    <h2 class="tp-dlg-t">Grazie, ci siamo quasi.</h2>
-   <p class="tp-dlg-s">Si è aperta una mail già compilata: premi Invia dal tuo programma di posta. Se non si apre, scrivici a <a href="mailto:cultura@maggioli.it">cultura@maggioli.it</a>.</p>
+   <p class="tp-dlg-s">La tua richiesta è pronta per <b>cultura@maggioli.it</b>. Abbiamo provato ad aprirla nel tuo programma di posta: se non si è aperto, inviala da qui.</p>
+   <div class="tp-send">
+    <a class="tp-btn tp-btn-p" id="tp-s-mail" href="mailto:cultura@maggioli.it" data-gtm="tpoi-form-send-mail">Programma di posta</a>
+    <a class="tp-btn tp-btn-g" id="tp-s-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=cultura@maggioli.it" target="_blank" rel="noopener" data-gtm="tpoi-form-send-gmail">Gmail</a>
+    <a class="tp-btn tp-btn-g" id="tp-s-outlook" href="https://outlook.office.com/mail/deeplink/compose?to=cultura@maggioli.it" target="_blank" rel="noopener" data-gtm="tpoi-form-send-outlook">Outlook</a>
+    <button type="button" class="tp-btn tp-btn-g" id="tp-s-copy" data-gtm="tpoi-form-copy">Copia il testo</button>
+   </div>
+   <p class="tp-sendalt">Oppure scrivi a <a href="mailto:cultura@maggioli.it">cultura@maggioli.it</a> <button type="button" class="tp-cpa" id="tp-s-addr">Copia indirizzo</button> o chiama lo <a href="tel:+390541628111">0541 628111</a>.</p>
+   <p class="tp-copied" id="tp-copied" role="status" aria-live="polite"></p>
    <button type="button" class="tp-btn tp-btn-g" data-form-close>Chiudi</button>
   </div>
  </div>
@@ -979,9 +998,19 @@ if(canDlg){
   if(!ok){ferr.textContent='Controlla i campi evidenziati: quelli con * sono obbligatori e serve il consenso privacy.';var fb=form.querySelector('.bad input,.bad textarea');if(fb)fb.focus();return}
   var v=function(n){return (form.elements[n].value||'').trim()};
   var body='Richiesta demo TouchPOI\n\nEnte: '+v('ente')+'\nNome e cognome: '+v('nome')+'\nRuolo: '+v('ruolo')+'\nEmail: '+v('email')+'\nTelefono: '+v('tel')+'\n\nMessaggio:\n'+v('msg');
-  form.hidden=true;fdone.hidden=false;
-  try{W.location.href='mailto:cultura@maggioli.it?subject='+encodeURIComponent('Richiesta demo TouchPOI: '+v('ente'))+'&body='+encodeURIComponent(body)}catch(err){}
+  var to='cultura@maggioli.it',subj='Richiesta demo TouchPOI: '+v('ente'),es=encodeURIComponent(subj),eb=encodeURIComponent(body),mt='mailto:'+to+'?subject='+es+'&body='+eb;
+  $('#tp-s-mail').href=mt;
+  $('#tp-s-gmail').href='https://mail.google.com/mail/?view=cm&fs=1&to='+to+'&su='+es+'&body='+eb;
+  $('#tp-s-outlook').href='https://outlook.office.com/mail/deeplink/compose?to='+to+'&subject='+es+'&body='+eb;
+  fText='A: '+to+'\nOggetto: '+subj+'\n\n'+body;cpd.textContent='';
+  form.hidden=true;fdone.hidden=false;setTimeout(function(){$('#tp-s-mail').focus()},60);
+  try{W.location.href=mt}catch(err){}
  });
+ /* se il programma di posta non si apre: Gmail, Outlook web o copia del testo / dell'indirizzo */
+ var fText='',cpd=$('#tp-copied');
+ function copyTxt(t,msg){var ok=function(){cpd.textContent=msg},fb=function(){var ta=D.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';fdone.appendChild(ta);ta.select();var r=false;try{r=D.execCommand('copy')}catch(err){}fdone.removeChild(ta);cpd.textContent=r?msg:'Copia non riuscita: seleziona e copia il testo a mano.'};if(W.navigator.clipboard&&W.isSecureContext){W.navigator.clipboard.writeText(t).then(ok,fb)}else fb()}
+ $('#tp-s-copy').addEventListener('click',function(){copyTxt(fText,'Testo copiato: incollalo in una nuova mail a cultura@maggioli.it.')});
+ $('#tp-s-addr').addEventListener('click',function(){copyTxt('cultura@maggioli.it','Indirizzo copiato.')});
 }
 
 /* ---------- testi animati ---------- */
